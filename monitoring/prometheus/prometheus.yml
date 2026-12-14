@@ -1,0 +1,69 @@
+# 抓取「企业站点导航」应用指标与探针结果。
+#
+# 应用侧：/metrics 由项目的 internal/metrics 包输出（Prometheus 文本格式，免鉴权）。
+# 探针侧：blackbox-exporter 主动探测关键 HTTP 端点，得到可用性与响应耗时。
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: navigator-monitoring
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+      timeout: 10s
+
+scrape_configs:
+  # 应用自身的指标。host.docker.internal 指向宿主机，容器里的 navigator 端口映射在 9898
+  - job_name: navigator
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['host.docker.internal:9898']
+        labels:
+          service: navigator
+          instance_name: production
+
+  # HTTP 探针：健康检查、首页、登录页
+  - job_name: navigator-probe
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://host.docker.internal:9898/health
+          - http://host.docker.internal:9898/
+          - http://host.docker.internal:9898/login
+        labels:
+          service: navigator
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+      - source_labels: [__param_target]
+        regex: .*/health
+        target_label: probe_kind
+        replacement: health
+      - source_labels: [__param_target]
+        regex: .*/login
+        target_label: probe_kind
+        replacement: login
+      - source_labels: [__param_target]
+        regex: http://[^/]+/$
+        target_label: probe_kind
+        replacement: home
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ['alertmanager:9093']

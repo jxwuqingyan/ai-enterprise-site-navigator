@@ -1,0 +1,63 @@
+# Git 相关
+.git
+.gitignore
+.gitattributes
+
+# 构建产物
+build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+navigator
+
+# 测试文件
+*_test.go
+*.test
+*.out
+
+# 数据文件
+data/
+logs/
+backups/
+
+# 前端依赖与产物（镜像内由 frontend 构建阶段生成）
+frontend/node_modules/
+frontend/dist/
+internal/static/web/assets/
+
+# 文档
+*.md
+README.md
+LICENSE
+
+# IDE 配置
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# Docker 相关
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# 其他
+Makefile
+start.sh

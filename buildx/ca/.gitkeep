@@ -1,0 +1,3 @@
+# 内网仓库的 CA 证书放在这里，命名 registry-ca.crt
+# 由 setup-builder.sh 自动从目标仓库提取，也可手动拷贝根 CA。
+# 该文件不入库（各环境 CA 不同），见 .gitignore。

@@ -1,0 +1,115 @@
+# 面向「企业站点导航」的告警规则。
+#
+# 分级约定：
+#   critical —— 服务不可用，立即处理
+#   warning  —— 指标劣化，需要关注但不影响当前使用
+groups:
+  - name: navigator-availability
+    rules:
+      - alert: NavigatorDown
+        expr: probe_success{job="navigator-probe", probe_kind="health"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: navigator
+        annotations:
+          summary: "导航服务健康检查失败"
+          description: "{{ $labels.instance }} 连续 2 分钟探测失败，请检查容器状态与端口映射。"
+
+      - alert: NavigatorSlowResponse
+        expr: probe_duration_seconds{job="navigator-probe"} > 1.5
+        for: 5m
+        labels:
+          severity: warning
+          component: navigator
+        annotations:
+          summary: "导航页面响应变慢"
+          description: "{{ $labels.instance }} 响应耗时 {{ $value | printf \"%.2f\" }}s，超过 1.5s。"
+
+      - alert: NavigatorHomepageBroken
+        expr: probe_success{job="navigator-probe", probe_kind="home"} == 0
+        for: 3m
+        labels:
+          severity: critical
+          component: navigator
+        annotations:
+          summary: "前台首页无法访问"
+          description: "健康检查通过但首页探测失败，可能是静态资源或服务端渲染问题。"
+
+  - name: navigator-performance
+    rules:
+      - alert: NavigatorHighErrorRate
+        expr: job:navigator_error_ratio:5m > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          component: navigator
+        annotations:
+          summary: "接口错误率过高"
+          description: "近 5 分钟 5xx 占比 {{ $value | humanizePercentage }}，高于 5%。"
+
+      - alert: NavigatorHighLatency
+        expr: job:navigator_latency_avg:5m > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          component: navigator
+        annotations:
+          summary: "接口平均延迟偏高"
+          description: "近 5 分钟平均耗时 {{ $value | printf \"%.2f\" }}s，高于 0.8s。"
+
+      - alert: NavigatorMemoryHigh
+        expr: navigator_memory_alloc_bytes > 300 * 1024 * 1024
+        for: 10m
+        labels:
+          severity: warning
+          component: navigator
+        annotations:
+          summary: "应用内存占用偏高"
+          description: "堆内存 {{ $value | humanize1024 }}B，持续 10 分钟超过 300MB，留意是否有泄漏。"
+
+      - alert: NavigatorGoroutineLeak
+        expr: navigator_goroutines > 300
+        for: 15m
+        labels:
+          severity: warning
+          component: navigator
+        annotations:
+          summary: "goroutine 数量异常增长"
+          description: "当前 {{ $value }} 个 goroutine，持续 15 分钟高于 300，可能存在协程泄漏。"
+
+      - alert: NavigatorDatabaseBusy
+        expr: rate(navigator_db_wait_count[5m]) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "数据库连接等待频繁"
+          description: "每秒约 {{ $value | printf \"%.2f\" }} 次连接等待，SQLite 单写连接可能成为瓶颈。"
+
+  - name: navigator-business
+    rules:
+      - alert: NavigatorNoTraffic
+        # 服务在线但长时间没有任何请求，可能是入口配置或反向代理异常
+        expr: |
+          sum(rate(navigator_http_requests_total[10m])) == 0
+          and
+          probe_success{job="navigator-probe", probe_kind="health"} == 1
+        for: 30m
+        labels:
+          severity: warning
+          component: navigator
+        annotations:
+          summary: "导航服务长时间无访问"
+          description: "服务健康但 30 分钟内无任何请求，确认是否被上游摘除或无人使用。"
+
+      - alert: NavigatorMetricsMissing
+        expr: absent(navigator_sites_total)
+        for: 5m
+        labels:
+          severity: warning
+          component: observability
+        annotations:
+          summary: "应用指标抓取中断"
+          description: "/metrics 无数据返回，检查服务是否正常或 METRICS_ENABLED 是否被关闭。"

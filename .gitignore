@@ -1,0 +1,101 @@
+# Go 编译输出
+navigator
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+build/
+dist/
+
+# Go 依赖
+vendor/
+
+# 数据库文件
+data/*.db
+data/*.db-shm
+data/*.db-wal
+*.db
+*.db-journal
+
+# 日志文件
+logs/
+*.log
+
+# 备份文件
+backups/
+*.backup
+*.bak
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 操作系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE 和编辑器配置
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+
+# Kiro AI 相关
+.agents/
+.agent/
+.kiro/
+
+# Node.js（如果有前端构建）
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 测试覆盖率
+coverage/
+*.cover
+*.coverage
+
+# 性能分析文件
+*.prof
+*.pprof
+
+# 其他
+*.pid
+*.seed
+*.pid.lock
+data
+backups
+
+# 本地协作记录，不入库
+.workbuddy/
+
+# 监控栈本地数据与配置
+monitoring/data/
+monitoring/.env
+
+# 含私有仓库凭据，勿入库；模板见 .env.docker.example
+.env.docker
+
+# buildx 生成的中间产物
+buildx/ca/*.crt

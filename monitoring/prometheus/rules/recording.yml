@@ -1,0 +1,43 @@
+# 预聚合规则：把高频指标算成可直接画图/告警的比率与速率，
+# 避免在每个面板里重复写复杂表达式，也让告警条件更易读。
+groups:
+  - name: navigator-aggregations
+    interval: 30s
+    rules:
+      # 全局 QPS（按状态类别区分成功 / 客户端错误 / 服务端错误）
+      - record: job:navigator_requests:rate5m
+        expr: sum by (job) (rate(navigator_http_requests_total[5m]))
+
+      - record: job:navigator_requests_error:rate5m
+        expr: sum by (job) (rate(navigator_http_requests_total{status=~"5.."}[5m]))
+
+      # 没有 5xx 时分子为空会让整条表达式无结果（面板显示 No data），用 or vector(0) 兜底
+      - record: job:navigator_error_ratio:5m
+        expr: |
+          (
+            (sum(rate(navigator_http_requests_total{status=~"5.."}[5m])) or vector(0))
+            /
+            clamp_min((sum(rate(navigator_http_requests_total[5m])) or vector(0)), 1e-9)
+          )
+
+      # 平均响应时间（summary 只有 sum 与 count，平均值即 sum/count）
+      - record: job:navigator_latency_avg:5m
+        expr: |
+          (
+            sum(rate(navigator_http_request_duration_seconds_sum[5m]))
+            /
+            clamp_min(sum(rate(navigator_http_request_duration_seconds_count[5m])), 1e-9)
+          )
+
+      # 各端点平均耗时，用于定位慢接口
+      - record: route:navigator_latency_avg:5m
+        expr: |
+          (
+            sum by (route) (rate(navigator_http_request_duration_seconds_sum[5m]))
+            /
+            clamp_min(sum by (route) (rate(navigator_http_request_duration_seconds_count[5m])), 1e-9)
+          )
+
+      # 探针可用性（1=成功，0=失败）
+      - record: probe:navigator_success:avg
+        expr: avg by (probe_kind) (probe_success{job="navigator-probe"})

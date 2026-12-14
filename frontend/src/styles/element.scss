@@ -1,0 +1,130 @@
+/**
+ * Element Plus 主题适配
+ * ----------------------------------------
+ * 策略：把所有 --el-* 变量映射到本项目的 --app-* 令牌，
+ * 从而让 EP 组件天然融入整体设计，而不必逐个组件改样式。
+ */
+
+:root {
+  --el-color-primary: var(--app-primary);
+  --el-color-success: var(--app-success);
+  --el-color-warning: var(--app-warning);
+  --el-color-danger: var(--app-danger);
+  --el-color-error: var(--app-danger);
+
+  --el-bg-color: var(--app-surface);
+  --el-bg-color-page: var(--app-bg);
+  --el-bg-color-overlay: var(--app-surface);
+
+  --el-text-color-primary: var(--app-text-1);
+  --el-text-color-regular: var(--app-text-2);
+  --el-text-color-secondary: var(--app-text-3);
+  --el-text-color-placeholder: var(--app-text-3);
+  --el-text-color-disabled: var(--app-text-3);
+
+  --el-border-color: var(--app-border);
+  --el-border-color-light: var(--app-border);
+  --el-border-color-lighter: var(--app-divider);
+  --el-border-color-extra-light: var(--app-divider);
+  --el-border-color-hover: var(--app-border-strong);
+
+  --el-fill-color: var(--app-bg-subtle);
+  --el-fill-color-light: var(--app-bg-subtle);
+  --el-fill-color-lighter: var(--app-bg);
+  --el-fill-color-blank: var(--app-surface);
+
+  --el-border-radius-base: var(--app-radius-sm);
+  --el-border-radius-small: 4px;
+  --el-font-size-base: var(--app-fs-base);
+  --el-font-family: var(--app-font);
+
+  --el-box-shadow-light: var(--app-shadow-sm);
+  --el-box-shadow: var(--app-shadow-md);
+
+  --el-mask-color: rgba(16, 24, 40, 0.4);
+}
+
+html[data-theme='dark'] {
+  --el-mask-color: rgba(0, 0, 0, 0.6);
+  /* MessageBox、Dialog 的遮罩走 overlay 变量，深色背景下需加深才有分离感 */
+  --el-overlay-color-lighter: rgba(0, 0, 0, 0.75);
+  --el-overlay-color-light: rgba(0, 0, 0, 0.85);
+  --el-fill-color-dark: var(--app-bg-subtle);
+  --el-fill-color-darker: var(--app-bg);
+  --el-disabled-bg-color: var(--app-bg-subtle);
+  --el-disabled-border-color: var(--app-border);
+  --el-disabled-text-color: var(--app-text-3);
+}
+
+/* ---- 组件级微调：只做必要的密度与圆角修正 ---- */
+
+.el-button {
+  font-weight: 500;
+  border-radius: var(--app-radius-sm);
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--app-primary);
+  --el-button-border-color: var(--app-primary);
+  --el-button-hover-bg-color: var(--app-primary);
+  --el-button-hover-border-color: var(--app-primary);
+  --el-button-active-bg-color: var(--app-primary);
+  --el-button-active-border-color: var(--app-primary);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: var(--app-radius-sm);
+  box-shadow: 0 0 0 1px var(--app-border) inset;
+  background-color: var(--app-surface);
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--app-primary) inset;
+}
+
+.el-card,
+.el-dialog,
+.el-drawer {
+  border-radius: var(--app-radius);
+}
+
+.el-dialog {
+  border: 1px solid var(--app-border);
+}
+
+.el-table {
+  --el-table-border-color: var(--app-divider);
+  --el-table-header-bg-color: var(--app-bg);
+  --el-table-row-hover-bg-color: var(--app-surface-hover);
+  --el-table-header-text-color: var(--app-text-2);
+  font-size: var(--app-fs-sm);
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+.el-tag {
+  border-radius: 4px;
+}
+
+.el-popper.is-light {
+  border-color: var(--app-border);
+  box-shadow: var(--app-shadow-md);
+}
+
+/* 消息与通知：去掉默认的强色块，保持克制 */
+.el-message {
+  border-radius: var(--app-radius-sm);
+  box-shadow: var(--app-shadow-md);
+}
+
+.el-pagination {
+  --el-pagination-button-bg-color: transparent;
+  font-weight: 500;
+}

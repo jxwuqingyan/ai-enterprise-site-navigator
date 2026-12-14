@@ -1,0 +1,45 @@
+# BuildKit 守护进程配置
+#
+# 为什么需要关注这个文件：
+#   docker-container driver 的 builder 跑在**独立容器**里，不共享宿主机的
+#   证书信任链，也不读 Docker Desktop 的 insecure-registries 配置。
+#   因此自签 / 内网 CA 签发的仓库，构建时会报
+#   x509: certificate signed by unknown authority（而 docker pull 却是好的）。
+#
+# 本项目的处理方式（见 Dockerfile.buildkit）：
+#   把内网 CA 打进 BuildKit 镜像，合并到 /etc/ssl/certs/ca-certificates.crt —
+#   这是 Go 默认读取的系统信任链，buildkitd 访问 registry 时自动生效，
+#   所以这里**不需要**再写 ca 字段。
+#
+# 什么时候需要写下面的 registry 配置：
+#   1. 仓库只支持 HTTP（没有 TLS）—— 用 insecure = true
+#   2. 想显式限定信任某张证书，而不是合并进系统链
+#   3. 给 Docker Hub 配镜像加速（mirrors）
+#
+# 注意：ca 的路径是 **宿主机路径**。buildx create 时由客户端读取该文件，
+#   再挂载进 builder 容器；写成容器内路径会报 "failed to read CA file"。
+#
+# 构建缓存上限
+#
+# 每做一次改动都会往缓存里写新的层，旧层失效但不自动删除，
+# 几十次构建后能累积到 20GB+。这里让 builder 自己控制上限：
+# 超过 maxUsedSpace 时按「最久未使用」回收，不阻塞构建。
+#
+# 注意：修改本文件后需要重建 builder 才生效：
+#   ./buildx/setup-builder.sh <registry> --force
+# 重建会清空该 builder 的缓存（首次构建会慢一些）。
+[worker.oci]
+  [[worker.oci.gcpolicy]]
+    maxUsedSpace = "5GB"
+    reservedSpace = "1GB"
+
+# 示例（按需取消注释）：
+#
+# [registry."hub.easyops.online"]
+#   ca = ["/absolute/path/on/host/ca.crt"]
+#
+# [registry."hub.easyops.online"]
+#   insecure = true          # 不校验证书，内网可接受；与 ca 二选一
+#
+# [registry."docker.io"]
+#   mirrors = ["hubproxy.docker.internal:5555"]

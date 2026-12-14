@@ -1,0 +1,56 @@
+services:
+  navigator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: enterprise-site-navigator:v4.0.0
+    container_name: enterprise-navigator
+    restart: unless-stopped
+    ports:
+      - "9898:9898"
+    environment:
+      # 服务器配置
+      - PORT=9898
+      - ENVIRONMENT=production
+
+      # 数据与上传目录（均在 data 卷内，便于整体备份迁移）
+      - DATABASE_PATH=/app/data/navigator.db
+      - UPLOAD_DIR=/app/data/uploads
+
+      # JWT 配置，生产环境务必替换
+      - JWT_SECRET=enterprise-navigator-jwt-secret-2026
+
+      # 日志：级别与格式可通过环境变量覆盖（见 .env）
+      # LOG_LEVEL: debug / info / warn / error，默认 info
+      # LOG_FORMAT: json（容器采集） / console（本地调试）
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FORMAT=${LOG_FORMAT:-json}
+
+      # 是否暴露 /metrics（Prometheus 抓取）
+      - METRICS_ENABLED=${METRICS_ENABLED:-true}
+
+      # 管理员密码，生产环境务必替换
+      - ADMIN_PASSWORD=Admin@2026!
+
+      - TZ=Asia/Shanghai
+    volumes:
+      # 数据库、logo 等上传文件统一持久化在此
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./backups:/app/backups
+    networks:
+      - navigator-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9898/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "com.enterprise.navigator.description=企业站点导航系统"
+      - "com.enterprise.navigator.version=4.0.0"
+
+networks:
+  navigator-network:
+    driver: bridge
+    name: navigator-network

@@ -1,0 +1,25 @@
+# 在官方 BuildKit 镜像里预置内网 CA。
+#
+# 为什么要把证书打进镜像，而不是挂载：
+#   buildx create 没有挂载卷的选项（--driver-opt 只支持 image/network/memory 等），
+#   所以证书只能通过镜像自带，或在构建该镜像时 COPY 进去。
+#
+# 为什么不用 update-ca-certificates：
+#   BuildKit 镜像虽然基于 Alpine，但这是精简运行时，没有装 ca-certificates 包，
+#   也没有 /usr/local/share/ca-certificates 目录。直接追加到 Go 默认读取的
+#   /etc/ssl/certs/ca-certificates.crt 即可。
+#
+# 基础镜像优先用本地已有的（Docker Desktop 自带 moby/buildkit:buildx-stable-1），
+# 避免构建该镜像本身又需要访问 Docker Hub。
+ARG BASE=moby/buildkit:buildx-stable-1
+
+FROM ${BASE}
+
+# 两个位置都要：
+#   /etc/ssl/certs/ca-certificates.crt  —— Go 默认的系统信任链，registry 访问走这里
+#   /etc/buildkit/certs/registry-ca.crt —— buildkitd.toml 里显式声明的 ca 路径
+COPY ca/registry-ca.crt /etc/buildkit/certs/registry-ca.crt
+COPY ca/registry-ca.crt /tmp/registry-ca.crt
+
+RUN cat /tmp/registry-ca.crt >> /etc/ssl/certs/ca-certificates.crt && \
+    rm -f /tmp/registry-ca.crt

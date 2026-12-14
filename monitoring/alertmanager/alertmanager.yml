@@ -1,0 +1,72 @@
+# 告警路由与通知渠道。
+#
+# 默认只把告警落到本地，不向外发送。接入钉钉/企业微信/邮件时，
+# 取消对应 receiver 的注释并填入自己的 webhook 地址即可。
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default
+  group_by: ['alertname', 'component']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    # critical 缩短重复间隔，尽快提醒
+    # 接飞书后可改为 receiver: feishu，或在这里同时挂多个 receiver（见 README）
+    - matchers:
+        - severity="critical"
+      receiver: default
+      group_wait: 10s
+      repeat_interval: 1h
+    # 可观测性自身的问题单独分组，避免淹没业务告警
+    - matchers:
+        - component="observability"
+      receiver: default
+      group_wait: 5m
+
+inhibit_rules:
+  # 服务整体不可用时，抑制同一实例上的性能类告警，减少噪音
+  - source_matchers:
+      - alertname="NavigatorDown"
+    target_matchers:
+      - severity="warning"
+      - component="navigator"
+    equal: ['instance']
+
+receivers:
+  - name: default
+    # ── 飞书自定义机器人 ──────────────────────────────────────────
+    # Alertmanager 的 webhook payload 不是飞书格式，需要一层转换：
+    #
+    # 方案 A（推荐）：用 alertmanager-webhook-feishu 网关，在 docker-compose.yml
+    #   里取消 feishu-bridge 服务的注释，然后把这里指向 http://feishu-bridge:8080/alert
+    #
+    # 方案 B：自建一个小服务，收到 Alertmanager 的 POST 后组装成飞书卡片再转发
+    #
+    # 飞书机器人地址在群设置 → 群机器人 → 添加自定义机器人 获取，
+    # 注意开启「签名校验」时网关需同时配置 secret。
+    #
+    # webhook_configs:
+    #   - url: 'http://feishu-bridge:8080/alert'
+    #     send_resolved: true
+    #
+    # 直接填飞书官方 webhook（仅在网关已内联时使用）：
+    #   url: 'https://open.feishu.cn/open-apis/bot/v2/hook/YOUR_TOKEN'
+    #
+    # ── 企业微信机器人 ────────────────────────────────────────────
+    # webhook_configs:
+    #   - url: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=YOUR_KEY'
+    #     send_resolved: true
+    #
+    # ── 钉钉机器人 ────────────────────────────────────────────────
+    # webhook_configs:
+    #   - url: 'http://dingtalk-webhook:8060/dingtalk/webhook1/send'
+    #
+    # ── 邮件 ──────────────────────────────────────────────────────
+    # email_configs:
+    #   - to: 'ops@example.com'
+    #     from: 'alertmanager@example.com'
+    #     smarthost: 'smtp.example.com:587'
+    #     auth_username: 'alertmanager@example.com'
+    #     auth_password: 'YOUR_PASSWORD'

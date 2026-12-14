@@ -1,0 +1,28 @@
+# blackbox-exporter 探测模块
+modules:
+  # 期望 2xx 的常规 HTTP 探针
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: [200]
+      method: GET
+      follow_redirects: true
+      preferred_ip_protocol: ip4
+      # 首页与登录页都是 SPA，只需拿到 HTML 即视为健康
+      fail_if_body_not_matches_regexp: []
+
+  # 允许 3xx 的探针，用于需要跳转的场景（如强制 HTTPS）
+  http_follow_redirect:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [200, 301, 302]
+      method: GET
+      follow_redirects: false
+
+  # 仅检查 TCP 端口连通性
+  tcp_connect:
+    prober: tcp
+    timeout: 5s

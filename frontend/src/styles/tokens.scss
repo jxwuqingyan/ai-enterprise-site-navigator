@@ -1,0 +1,95 @@
+/**
+ * 设计令牌
+ * ----------------------------------------
+ * 企业内部工具站的基调：克制、清晰、信息优先。
+ * 不使用发光、渐变霓虹、大面积动效；层级靠边框与轻微阴影区分。
+ * 所有颜色以 CSS 变量承载，便于主题切换与后台主色覆盖。
+ */
+
+:root {
+  /* 品牌主色，运行时由 JS 依据后台配置覆盖 */
+  --app-primary: #2563eb;
+  --app-primary-soft: rgba(37, 99, 235, 0.08);
+
+  /* 中性色阶 */
+  --app-bg: #f5f6f8;
+  --app-bg-subtle: #eef0f4;
+  --app-surface: #ffffff;
+  --app-surface-hover: #fafbfc;
+  --app-border: #e4e7ec;
+  --app-border-strong: #d3d8e0;
+  --app-divider: #eef0f3;
+
+  /* 文本 */
+  --app-text-1: #12161f;
+  --app-text-2: #4a5568;
+  --app-text-3: #8b95a5;
+  --app-text-inverse: #ffffff;
+
+  /* 状态色 */
+  --app-success: #16a34a;
+  --app-warning: #d97706;
+  --app-danger: #dc2626;
+
+  /* 圆角 */
+  --app-radius-sm: 6px;
+  --app-radius: 10px;
+  --app-radius-lg: 14px;
+
+  /* 阴影：只用于浮起，不用于装饰 */
+  --app-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --app-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --app-shadow-md: 0 6px 16px rgba(16, 24, 40, 0.08);
+
+  /* 间距 */
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-5: 20px;
+  --app-space-6: 24px;
+  --app-space-8: 32px;
+  --app-space-10: 40px;
+  --app-space-12: 48px;
+
+  /* 字号 */
+  --app-fs-xs: 12px;
+  --app-fs-sm: 13px;
+  --app-fs-base: 14px;
+  --app-fs-md: 15px;
+  --app-fs-lg: 17px;
+  --app-fs-xl: 20px;
+  --app-fs-2xl: 26px;
+
+  /* 布局 */
+  --app-header-height: 64px;
+  --app-content-max: 1280px;
+
+  /* 字体：内网环境不可依赖外部字体，全部使用系统字体栈 */
+  --app-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --app-font-mono: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas,
+    'Liberation Mono', monospace;
+}
+
+html[data-theme='dark'] {
+  --app-primary-soft: rgba(59, 130, 246, 0.14);
+
+  /* 深色下需要明确的三个层级：页面底色 < 卡片 < 悬浮态，否则整屏发闷 */
+  --app-bg: #0b0f14;
+  --app-bg-subtle: #131a22;
+  --app-surface: #171e27;
+  --app-surface-hover: #1d2530;
+  --app-border: #2b3541;
+  --app-border-strong: #3b4654;
+  --app-divider: #222b36;
+
+  --app-text-1: #e6edf3;
+  --app-text-2: #9aa5b1;
+  --app-text-3: #6b7684;
+  --app-text-inverse: #0d1117;
+
+  --app-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --app-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --app-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
