@@ -39,7 +39,8 @@ const menus = [
   { path: '/admin/settings', label: '系统设置', icon: Setting },
 ]
 
-// 路由懒加载的 chunk 在首次切换时才下载，悬停菜单即预取，减少点击后的等待
+// 路由懒加载的 chunk 在首次切换时才下载。空闲时预取全部后台 chunk，
+// 点击菜单时组件已在本地，不会出现「下载 chunk → 空白 → 渲染」的闪烁。
 const routeChunks: Record<string, () => Promise<unknown>> = {
   '/admin/dashboard': () => import('@/views/admin/DashboardView.vue'),
   '/admin/sites': () => import('@/views/admin/SitesView.vue'),
@@ -57,6 +58,10 @@ function prefetchRoute(path: string) {
   routeChunks[path]?.().catch(() => prefetched.delete(path))
 }
 
+function prefetchAllRoutes() {
+  Object.keys(routeChunks).forEach(prefetchRoute)
+}
+
 const currentTitle = computed(
   () => menus.find((menu) => menu.path === route.path)?.label ?? '管理后台',
 )
@@ -66,13 +71,25 @@ function updateViewport() {
   if (!isMobile.value) mobileOpen.value = false
 }
 
+let idleHandle: number | undefined
+
 onMounted(() => {
   updateViewport()
   window.addEventListener('resize', updateViewport)
+  // 首屏渲染完再预取，不与当前页的数据请求抢带宽
+  if (typeof window.requestIdleCallback === 'function') {
+    idleHandle = window.requestIdleCallback(() => prefetchAllRoutes())
+  } else {
+    idleHandle = window.setTimeout(prefetchAllRoutes, 600)
+  }
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateViewport)
+  if (idleHandle !== undefined) {
+    window.cancelIdleCallback?.(idleHandle)
+    window.clearTimeout(idleHandle)
+  }
 })
 
 function handleToggleTheme() {
@@ -186,10 +203,10 @@ async function handleLogout() {
 
       <main class="admin-content">
         <router-view v-slot="{ Component }">
-          <!-- 并行淡入淡出：切换时新旧视图同时过渡，避免中间出现空白帧 -->
-          <transition name="page-fade">
+          <!-- 缓存已访问视图：切换时不再销毁重建、不重新拉数据、不闪 loading 遮罩 -->
+          <KeepAlive>
             <component :is="Component" />
-          </transition>
+          </KeepAlive>
         </router-view>
       </main>
     </div>
@@ -252,11 +269,6 @@ async function handleLogout() {
 /* 展开时文字直接到位；收起时同样瞬时隐藏，避免被父级裁成半个字 */
 .sidebar.is-collapsed .sidebar__brand-text {
   opacity: 0;
-}
-
-.menu-label {
-  margin-left: 8px;
-  white-space: nowrap;
 }
 
 .menu-label {
@@ -428,6 +440,8 @@ async function handleLogout() {
 
 .admin-content {
   flex: 1;
+  /* 页面切换期间内容区不塌陷，避免高度骤变带来的视觉跳动 */
+  min-height: calc(100vh - var(--app-header-height));
   padding: var(--app-space-6);
 }
 

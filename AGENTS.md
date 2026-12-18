@@ -169,9 +169,21 @@ docker manifest push ${REG}/<img>
 `Dockerfile` 里用 `ARG ALPINE_REPO_VERSION` 控制 aliyun 镜像的 `/alpine/vX.Y/` 路径。
 升级 `RUNTIME_IMAGE` 时如果忘了改这个值，apk 会按旧发行版装包。
 
+### 4.5 后台视图用 KeepAlive 缓存，不要加路由过渡动画
+
+`AdminLayout.vue` 的 `<router-view>` 用 `<KeepAlive>` 包住视图，切换菜单不销毁重建、不重新拉数据、
+不闪 `el-loading` 遮罩。`base.scss` 里把内容区遮罩设为透明且隐藏 spinner；
+`AdminLayout.vue` 空闲时（`requestIdleCallback`）预取全部后台路由 chunk，避免首次点击出现空白帧。
+
+早期加过 `page-fade` 并行淡入淡出，反而因为新旧视图同时在文档流里造成高度跳动和半透明中间态，
+不要再引入。缓存后视图不会在 `onMounted` 重新拉数据，如需要刷新用 `onActivated` 静默更新，别把
+`loading` 置 true。
+
 ### 5. 站点图标的降级顺序
 
 `components/SiteFavicon.vue` 的优先级：`site.icon_url`（后台上传）→ `<origin>/favicon.ico` → 首字标识。首字标识的颜色由 `hashHue(url)` 生成，保证同分类下不同站点颜色可区分。深色模式下图标容器固定浅底，否则黑色系 logo 会与背景糊在一起。
+
+**首字标识是常驻底层，不是等图片失败后才渲染**：字母立即可见，`<img>` 叠在上层且只在 `@load` 成功后淡入覆盖。内网跨站 favicon 常因 DNS/连接挂起迟迟不触发 `error`，所以 favicon 探测有 3s 超时，超时即摘掉 `<img>` 停止请求、保留字母。不要改回 `v-if/v-else` 二选一渲染，否则会出现长时间的空白图标框。
 
 ### 6. 接口响应格式不统一
 

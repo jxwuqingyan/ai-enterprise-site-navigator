@@ -25,7 +25,7 @@ RUN mkdir -p /app/internal/static/web && npm run build:only
 # ---------------------------------------------------------------------------
 # 2. 后端构建：CGO 依赖 sqlite3
 # ---------------------------------------------------------------------------
-FROM --platform=$TARGETPLATFORM ${BUILD_IMAGE} AS builder
+FROM ${BUILD_IMAGE} AS builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -58,7 +58,7 @@ RUN CGO_ENABLED=1 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
 # ---------------------------------------------------------------------------
 # 3. 运行镜像
 # ---------------------------------------------------------------------------
-FROM --platform=$TARGETPLATFORM ${RUNTIME_IMAGE} AS final
+FROM ${RUNTIME_IMAGE} AS final
 
 # 镜像元信息，便于 docker images / inspect 识别版本
 ARG APP_VERSION=v4.0.0

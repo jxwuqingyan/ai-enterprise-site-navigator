@@ -108,27 +108,13 @@ button {
   overflow: hidden;
 }
 
-/* 内容区加载遮罩改用透明背景。
-   默认 var(--el-mask-color) 是近白色，切换到后台各页时数据往往几十毫秒就回来，
-   遮罩一闪而过，观感上就是白屏闪烁。保留 spinner，只去掉底色。 */
+/* 后台内容区的加载遮罩只做点击拦截，不产生视觉反馈。
+   默认近白色底色 + spinner 在数据几十毫秒就返回时会一闪而过，就是切菜单的白屏闪烁。
+   页面切换已用 KeepAlive 缓存视图，正常路径不会走到这个遮罩。 */
 .admin-content .el-loading-mask {
   background-color: transparent;
 }
 
-/* 内容区加载遮罩改用透明背景。
-   默认 var(--el-mask-color) 是近白色，切换到后台各页时数据往往几十毫秒就回来，
-   遮罩一闪而过，观感上就是白屏闪烁。保留 spinner，只去掉底色。 */
-.admin-content .el-loading-mask {
-  background-color: transparent;
-}
-
-/* 后台页面切换过渡：新旧视图并行淡入淡出，避免替换瞬间的空白帧 */
-.page-fade-enter-active,
-.page-fade-leave-active {
-  transition: opacity 0.15s ease;
-}
-
-.page-fade-enter-from,
-.page-fade-leave-to {
-  opacity: 0;
+.admin-content .el-loading-spinner {
+  display: none;
 }
